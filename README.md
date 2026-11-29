@@ -20,6 +20,7 @@
   <a href="https://github.com/lookprep/lookprep-mcp/blob/main/LICENSE"><img src="https://img.shields.io/github/license/lookprep/lookprep-mcp?label=licence&color=171718" alt="Licence: MIT"></a>
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-171718" alt="MCP: Streamable HTTP"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D24-171718" alt="Node.js 24 or newer for the npm bridge"></a>
+  <a href="https://mcprush.com/to/lookprep-mcp?ref=badge"><img src="https://mcprush.com/badge/lookprep-mcp/score.svg" alt="LookPrep MCP on mcprush"></a>
 </p>
 
 <p align="center">
