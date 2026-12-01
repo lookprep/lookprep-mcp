@@ -21,6 +21,7 @@
   <a href="https://modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-171718" alt="MCP: Streamable HTTP"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D24-171718" alt="Node.js 24 or newer for the npm bridge"></a>
   <a href="https://mcprush.com/to/lookprep-mcp?ref=badge"><img src="https://mcprush.com/badge/lookprep-mcp/score.svg" alt="LookPrep MCP on mcprush"></a>
+  <a href="https://m8ven.ai/mcp/lookprep-lookprep-mcp-sjxgke?s=readme"><img src="https://m8ven.ai/badge/mcp/lookprep-lookprep-mcp-sjxgke?v=5a4a03894daff6cd03e22b0114cc68a1" alt="M8ven Score"></a>
 </p>
 
 <p align="center">
