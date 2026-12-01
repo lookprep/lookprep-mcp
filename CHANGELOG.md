@@ -5,6 +5,12 @@ Registry versions are immutable, so every change to the listing or the package g
 The major version matches the major version the hosted server reports in `serverInfo`; minor and
 patch versions are this repository's own.
 
+## 1.0.3 (1 Dec 2026)
+
+README only; the bridge, the tools and the hosted server are unchanged.
+
+- A badge linking to the server's M8ven score.
+
 ## 1.0.2 (29 Nov 2026)
 
 README only; the bridge, the tools and the hosted server are unchanged.
