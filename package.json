@@ -1,7 +1,7 @@
 {
   "name": "lookprep-mcp",
-  "version": "1.0.3",
-  "description": "Stdio bridge to LookPrep's hosted, read-only MCP server: named lip filler looks, prices, stored demo simulations and a link to make your own simulation.",
+  "version": "1.0.4",
+  "description": "Stdio bridge to LookPrep's hosted MCP server: read-only lip filler looks, prices, stored demo simulations and a link to make your own simulation, plus Creator agent tools.",
   "type": "module",
   "bin": {
     "lookprep-mcp": "dist/index.js"

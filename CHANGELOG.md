@@ -5,6 +5,15 @@ Registry versions are immutable, so every change to the listing or the package g
 The major version matches the major version the hosted server reports in `serverInfo`; minor and
 patch versions are this repository's own.
 
+## 1.0.4 (7 Dec 2026)
+
+README only; the bridge, the tools and the hosted server are unchanged.
+
+- A section "Creator tools" describing the four tools the hosted server lists for a LookPrep
+  Creator's agent, including that `register_creator_agent` sends one email. The README no longer
+  says every tool is read-only or that no tool takes an email address.
+- A badge linking to the server's Glama listing.
+
 ## 1.0.3 (1 Dec 2026)
 
 README only; the bridge, the tools and the hosted server are unchanged.

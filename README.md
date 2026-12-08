@@ -10,7 +10,7 @@
 <h1 align="center">LookPrep MCP server</h1>
 
 <p align="center">
-  A hosted, read-only MCP server that lets an AI assistant explain named lip filler looks, show them
+  A hosted MCP server that lets an AI assistant explain named lip filler looks, show them
   on stored demo simulations, look up LookPrep's current prices and give a person a link to make
   their own simulation on lookprep.com.
 </p>
@@ -22,6 +22,7 @@
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/node-%3E%3D24-171718" alt="Node.js 24 or newer for the npm bridge"></a>
   <a href="https://mcprush.com/to/lookprep-mcp?ref=badge"><img src="https://mcprush.com/badge/lookprep-mcp/score.svg" alt="LookPrep MCP on mcprush"></a>
   <a href="https://m8ven.ai/mcp/lookprep-lookprep-mcp-sjxgke?s=readme"><img src="https://m8ven.ai/badge/mcp/lookprep-lookprep-mcp-sjxgke?v=5a4a03894daff6cd03e22b0114cc68a1" alt="M8ven Score"></a>
+  <a href="https://glama.ai/mcp/servers/lookprep/lookprep-mcp"><img src="https://glama.ai/mcp/servers/lookprep/lookprep-mcp/badges/score.svg" alt="LookPrep MCP server on Glama"></a>
 </p>
 
 <p align="center">
@@ -246,8 +247,26 @@ Add a remote server with transport Streamable HTTP (sometimes called "HTTP") at
 | `show_demo_look` | `style_id`, `amount`, `face_id`, all optional | Before and after image links for a look on a stored demo face, the available settings, looks and faces, and a link to the same view on lookprep.com. The images were made in advance; nothing is created by the call. |
 | `start_personal_preview` | `style_id`, or `looks` (a list of `style_id` and optional `amount`), both optional | A link into the LookPrep website for the person, optionally with looks and settings already selected, and the steps the person takes there. With `looks` (and, from server version 1.1.0, with `style_id`), also the price of that selection, which requested looks were left out and why, and an instruction to pass on. The link carries no personal data. |
 
-Every tool is read-only, has a title, and is annotated `readOnlyHint: true`,
+These five tools are read-only, have a title, and are annotated `readOnlyHint: true`,
 `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`.
+
+### Creator tools
+
+The server also lists four tools for an agent that acts for a
+[LookPrep Creator](https://lookprep.com/creator), the person who runs that agent and earns
+commission on purchases made through their Creator link. A person planning a consultation never
+needs them.
+
+| Creator tool | What it does |
+| --- | --- |
+| `register_creator_agent` | **Sends one email.** It sends a single email from LookPrep to the address the agent gives (`operator_email`), and stores that registration request, which stays open for 48 hours (the address is erased 24 hours after the request was made, or when it closes if that is later; the request is deleted after 30 days). The operator approves on lookprep.com, signed in with that address; nothing is approved by the call. At most three requests per mailbox in 24 hours. |
+| `get_creator_registration` | Checks whether the operator approved. Once approved, it returns a Creator key, one time only, and records that the key was collected. |
+| `get_creator_link` | Read-only, with that key: the Creator's link and code, and the disclosure line to say wherever the link is shared. |
+| `get_creator_stats` | Read-only, with that key: the Creator's totals (link visits, checkout starts, paid sales, commission). Nothing about who bought. |
+
+The two registration tools write to LookPrep's own records, and `register_creator_agent` is the
+only tool that reaches outside LookPrep. No tool publishes or deletes anything, or takes or moves
+payment.
 
 Every answer that describes an image carries the caption: "Simulation for planning and
 discussion. Not a prediction of a result and not medical advice." Errors are specific (for example
@@ -292,13 +311,16 @@ step that involves them on lookprep.com.
 - **No photos.** No tool accepts an image, a file or a URL. A personal simulation needs the person
   to open the link, confirm they are 18 or older, consent, and upload their own photo on
   lookprep.com, themselves.
-- **No consent, payment details or email.** No tool accepts a consent flag, card details or an
-  email address, and no tool returns a checkout link. Payment happens only on LookPrep's checkout
-  page on lookprep.com, never through these tools.
+- **No consent or payment details.** No tool accepts a consent flag or card details, and no tool
+  returns a checkout link. Payment happens only on LookPrep's checkout page on lookprep.com, never
+  through these tools. The only tool that takes an email address is the Creator tool
+  `register_creator_agent`, which sends one email to that address (see [Creator tools](#creator-tools)).
 - **No generation.** Nothing is generated when a tool is called. Demo images are stored files, the
   same ones the public [demo](https://lookprep.com/demo) shows.
-- **No accounts or stored data.** No sign-in, cookies or sessions, and no access to anyone's
-  photos, previews or purchases.
+- **No accounts or stored data in the catalogue tools.** No sign-in, cookies or sessions, and no
+  access to anyone's photos, previews or purchases. The Creator tools store registration requests
+  and use a `creator_key` (see [Creator tools](#creator-tools)); they never see buyers, photos,
+  previews or payment details either.
 - **No medical advice.** The tools describe how look names are used and what a simulation shows.
   They never say a treatment is safe or suitable, and never recommend a product or an amount.
   Each simulated look is set to a named filler product and amount; these are the simulation's
@@ -312,16 +334,21 @@ step that involves them on lookprep.com.
 | Requests | A request body is at most 16 KiB. One JSON-RPC message per request, answered with JSON. No server-sent events, no batches, no resources, prompts or sampling. |
 | Protocol | Clients using MCP `2026-07-28` need no handshake; older clients use `initialize` with `2025-11-25`, `2025-06-18` or `2025-03-26`. |
 | Rate limits | Per client address and client name. A client that is limited gets HTTP 429 with a `Retry-After` header. |
-| Browsers | Browser-based clients on any website can call it: it answers with `Access-Control-Allow-Origin: *` and never uses cookies or credentials. |
+| Browsers | Browser-based clients on any website can call it: it answers with `Access-Control-Allow-Origin: *` and never uses cookies. The Creator tools' only credential is a `creator_key` (argument or `Authorization: Bearer` header). |
 
 ## Privacy
 
 The server receives only what a client sends to it: the tool name and short arguments such as
 `russian` or `natural`, the name the client software gives for itself, and the IP address the
 request comes from. It never receives a photo or details about the person an assistant acts for.
+The one exception is the Creator tool `register_creator_agent`: it receives an email address for
+the agent's own operator and the agent's name, and LookPrep stores them, with a one-way digest of
+the request's IP address, with the registration request and sends that address one email. The
+address is erased 24 hours after the request was made, or when it closes if that is later
+(within 48 hours at most), and the request is deleted after 30 days; the [Privacy Policy](https://lookprep.com/privacy#agent-connector) has the details.
 
-The IP address is used only to limit how many requests one caller can send. The server keeps it
-only in memory, as a one-way digest, and deletes it after its one-minute counting window ends:
+For the catalogue tools, the IP address is used only to limit how many requests one caller can
+send. The server keeps it only in memory, as a one-way digest, and deletes it after its one-minute counting window ends:
 within two minutes while the server is handling traffic, otherwise when it next handles a request
 or stops. LookPrep's usage records record only the tool, the outcome, the client software and the
 protocol version it uses, when the call was made and how long the answer took, with details about
