@@ -9,7 +9,7 @@ const [pack] = JSON.parse(readFileSync(packFile, "utf8"));
 if (pack.name !== "lookprep-mcp" || `v${pack.version}` !== tag) throw new Error("Packed package name or version mismatch");
 const integrity = `sha512-${createHash("sha512").update(readFileSync(pack.filename)).digest("base64")}`;
 if (pack.integrity !== integrity) throw new Error("Packed tarball integrity mismatch");
-const required = ["package.json", "README.md", "LICENSE", "npm-shrinkwrap.json", "dist/index.js", "dist/bridge.js", "dist/endpoint.js", "dist/instructions.js"];
+const required = ["package.json", "README.md", "LICENSE", "npm-shrinkwrap.json", "dist/index.js", "dist/bridge.js", "dist/endpoint.js", "dist/instructions.js", "dist/main.js"];
 const files = new Set(pack.files.map(({ path }) => path));
 for (const file of required) if (!files.has(file)) throw new Error(`Missing release file: ${file}`);
 for (const file of files) {

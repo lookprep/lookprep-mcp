@@ -5,6 +5,18 @@ Registry versions are immutable, so every change to the listing or the package g
 The major version matches the major version the hosted server reports in `serverInfo`; minor and
 patch versions are this repository's own.
 
+## 1.0.5 (11 Dec 2026)
+
+Bridge fixes; the tools and the hosted server are unchanged.
+
+- Connecting to the hosted server waits up to 2 seconds per address instead of Node's default
+  250 ms, so connections over slow networks and VPNs no longer fail before an address answers.
+- Connection errors name the real cause (for example `ETIMEDOUT, EHOSTUNREACH`) instead of a
+  generic failure.
+- On Node.js older than 24, the command prints a clear message and exits instead of failing
+  silently: `engines` now allows older Node, so npm installs this release rather than the
+  `0.0.0` placeholder, which had no program to run.
+
 ## 1.0.4 (7 Dec 2026)
 
 README only; the bridge, the tools and the hosted server are unchanged.

@@ -1,6 +1,6 @@
 {
   "name": "lookprep-mcp",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Stdio bridge to LookPrep's hosted MCP server: read-only lip filler looks, prices, stored demo simulations and a link to make your own simulation, plus Creator agent tools.",
   "type": "module",
   "bin": {
@@ -14,7 +14,7 @@
     "npm-shrinkwrap.json"
   ],
   "engines": {
-    "node": ">=24"
+    "node": ">=18"
   },
   "scripts": {
     "build": "tsc",

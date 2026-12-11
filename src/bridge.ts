@@ -1,3 +1,4 @@
+import { getDefaultAutoSelectFamilyAttemptTimeout, setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport, StreamableHTTPError } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -36,6 +37,21 @@ export type Bridge = {
   close(): Promise<void>;
 };
 
+/**
+ * Node tries each address of a host for only 250 ms by default before moving
+ * to the next ("happy eyeballs"). On a slow or VPN link a TCP connect can take
+ * longer than that, so every address fails and fetch reports a network error
+ * although the server is reachable. The bridge makes one connection, so a
+ * longer wait per address costs nothing on a fast link.
+ */
+export const MIN_CONNECT_ATTEMPT_MS = 2_000;
+
+/** Raises Node's per-address connect wait to at least `MIN_CONNECT_ATTEMPT_MS`; never lowers a longer one. */
+export function widenConnectAttemptTimeout(minimum: number = MIN_CONNECT_ATTEMPT_MS): number {
+  if (getDefaultAutoSelectFamilyAttemptTimeout() < minimum) setDefaultAutoSelectFamilyAttemptTimeout(minimum);
+  return getDefaultAutoSelectFamilyAttemptTimeout();
+}
+
 export const DEFAULT_TIMEOUT_MS = 30_000;
 export const DEFAULT_CONNECT_TIMEOUT_MS = 8_000;
 
@@ -60,6 +76,30 @@ function isNetworkFailure(error: unknown) {
   return error instanceof TypeError && /fetch failed|network|ECONN|ENOTFOUND|EAI_AGAIN/i.test(`${error.message} ${String(error.cause ?? "")}`);
 }
 
+/** One error's code and message, e.g. "ECONNREFUSED: connect ECONNREFUSED 127.0.0.1:80". */
+function errorSummary(error: Error): string {
+  // Every address failed: Node throws an AggregateError, often with an empty message. Name each attempt's code.
+  if (error instanceof AggregateError && !error.message && error.errors.length > 0) {
+    const codes = error.errors.map((each) => ((each as { code?: unknown })?.code as string | undefined) ?? (each instanceof Error ? each.message : String(each)));
+    return [...new Set(codes.filter(Boolean))].join(", ");
+  }
+  const code = (error as { code?: unknown }).code;
+  if (typeof code === "string" && !error.message.includes(code)) return error.message ? `${code}: ${error.message}` : code;
+  return error.message;
+}
+
+/** The most specific description of a failure: its innermost cause that says something. */
+export function failureDetail(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const chain: Error[] = [];
+  for (let current: unknown = error; current instanceof Error && chain.length < 5; current = current.cause) chain.push(current);
+  for (const each of chain.reverse()) {
+    const summary = errorSummary(each);
+    if (summary) return summary;
+  }
+  return "no details";
+}
+
 /** Plain-language text for a failure to reach or use the hosted server. */
 export function describeRemoteFailure(endpoint: URL, error: unknown): string {
   const where = endpoint.href;
@@ -75,7 +115,7 @@ export function describeRemoteFailure(endpoint: URL, error: unknown): string {
   if (error instanceof McpError && error.code === ErrorCode.RequestTimeout) {
     return `The LookPrep MCP server at ${where} did not answer in time. Check the internet connection and try again.`;
   }
-  const detail = (error instanceof Error ? (error.cause instanceof Error ? error.cause.message : error.message) : String(error)).slice(0, 200);
+  const detail = failureDetail(error).slice(0, 200);
   if (isNetworkFailure(error)) {
     return `Could not reach the LookPrep MCP server at ${where} (${detail}). Check the internet connection, any proxy or firewall, and try again.`;
   }
