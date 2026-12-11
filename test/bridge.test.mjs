@@ -176,6 +176,7 @@ test("with the hosted server unreachable the bridge starts, explains the failure
   const { error } = await bridge.request("tools/list");
   assert.match(error.message, /Could not reach the LookPrep MCP server at http:\/\/127\.0\.0\.1/);
   assert.match(error.message, /Check the internet connection/);
+  assert.match(error.message, /\(connect ECONNREFUSED 127\.0\.0\.1:\d+\)/, "names the real cause");
   const remote = await startFakeRemote({ port });
   t.after(remote.close);
   const { result } = await bridge.request("tools/list");

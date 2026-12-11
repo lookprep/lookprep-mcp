@@ -20,7 +20,7 @@ const EXPECTED_PERMISSIONS = {
   "github-release": { contents: "write" },
 };
 const TOP_LEVEL_PERMISSIONS = { contents: "read" };
-const EXPECTED_FILES = "LICENSE README.md dist/bridge.js dist/endpoint.js dist/index.js dist/instructions.js npm-shrinkwrap.json package.json";
+const EXPECTED_FILES = "LICENSE README.md dist/bridge.js dist/endpoint.js dist/index.js dist/instructions.js dist/main.js npm-shrinkwrap.json package.json";
 
 /** The `permissions:` map at one indentation inside `text`, or null when there is none; throws on another shape. */
 function permissionsAt(text, indent) {

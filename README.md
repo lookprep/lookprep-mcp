@@ -247,8 +247,9 @@ Add a remote server with transport Streamable HTTP (sometimes called "HTTP") at
 | `show_demo_look` | `style_id`, `amount`, `face_id`, all optional | Before and after image links for a look on a stored demo face, the available settings, looks and faces, and a link to the same view on lookprep.com. The images were made in advance; nothing is created by the call. |
 | `start_personal_preview` | `style_id`, or `looks` (a list of `style_id` and optional `amount`), both optional | A link into the LookPrep website for the person, optionally with looks and settings already selected, and the steps the person takes there. With `looks` (and, from server version 1.1.0, with `style_id`), also the price of that selection, which requested looks were left out and why, and an instruction to pass on. The link carries no personal data. |
 
-These five tools are read-only, have a title, and are annotated `readOnlyHint: true`,
-`destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`.
+The server lists nine tools: these five read-only catalogue tools and the four
+[Creator tools](#creator-tools) below. The five catalogue tools have a title and are annotated
+`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true` and `openWorldHint: false`.
 
 ### Creator tools
 
@@ -372,6 +373,15 @@ previews from [Delete data](https://lookprep.com/delete-data).
   SSE stream.
 - **No tools appear.** Check that authentication is set to none, and that the client supports
   remote servers; if it only starts local ones, use the [npm bridge](#the-npm-bridge).
+- **The bridge says "lookprep-mcp needs Node.js 24 or newer".** Install Node.js 24 or newer
+  (`node --version` to check) and run it again, or connect your client to the hosted server
+  directly. Earlier releases failed differently on an older Node.js: `npx lookprep-mcp` stopped
+  with "could not determine executable to run". The same fix applies.
+- **The bridge says "Could not reach the LookPrep MCP server".** The brackets name the network
+  error, such as `ETIMEDOUT` or `ENOTFOUND`. Check the internet connection, VPN, proxy or
+  firewall, and that `https://mcp.lookprep.com/mcp` is reachable from your computer; you can also
+  set `LOOKPREP_MCP_URL=https://lookprep.com/mcp` to use LookPrep's second address. If your
+  client accepts a remote server URL, connecting to it directly avoids the bridge altogether.
 
 ## The npm bridge
 
@@ -391,6 +401,9 @@ npx -y lookprep-mcp --version
 - **Starts at once.** It answers your client's handshake immediately and connects to the hosted
   server in the background; if the hosted server cannot be reached, each request returns an error
   that says so.
+- **Waits for slow links.** It gives each of the server's addresses up to two seconds to connect
+  (Node's default is a quarter of a second), so a slow connection or VPN does not look like an
+  unreachable server.
 
 | Environment variable | Effect |
 | --- | --- |
